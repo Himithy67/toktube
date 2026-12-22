@@ -1,0 +1,92 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TokTube</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080808;color:white;font-family:Arial,sans-serif}
+header{height:60px;background:#111;display:flex;align-items:center;justify-content:space-between;padding:0 18px;position:fixed;top:0;width:100%;z-index:5}
+.logo{font-size:25px;font-weight:bold;color:#ff3155}
+button{background:#ff3155;color:white;border:0;padding:12px 17px;border-radius:8px;font-weight:bold;cursor:pointer}
+.feed{padding-top:60px;height:100vh;overflow-y:auto;scroll-snap-type:y mandatory}
+.video-card{height:calc(100vh - 60px);max-width:550px;margin:auto;position:relative;background:#171717;scroll-snap-align:start;display:flex;align-items:center;justify-content:center}
+video{width:100%;height:100%;object-fit:contain}
+.info{position:absolute;bottom:20px;left:15px;right:70px;text-shadow:0 2px 5px black}
+.actions{position:absolute;right:12px;bottom:85px;display:flex;flex-direction:column;gap:15px}
+.actions button{border-radius:50%;width:48px;height:48px;padding:0;font-size:20px}
+.empty{padding:30px;text-align:center;color:#bbb}
+#file{display:none}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">TokTube ▶</div>
+<button onclick="document.getElementById('file').click()">＋ Upload</button>
+<input id="file" type="file" accept="video/*" onchange="uploadVideo()">
+</header>
+
+<main class="feed" id="feed">
+<div class="empty">Loading TokTube videos...</div>
+</main>
+
+<script>
+const feed=document.getElementById("feed");
+
+async function loadVideos(){
+ try{
+  const response=await fetch("/videos");
+  if(!response.ok)throw new Error("Server error");
+  const videos=await response.json();
+  feed.innerHTML="";
+  if(!videos.length){
+   feed.innerHTML='<div class="empty">No videos yet. Be the first to upload!</div>';
+   return;
+  }
+  videos.forEach(v=>{
+   const card=document.createElement("section");
+   card.className="video-card";
+   const player=document.createElement("video");
+   player.src=v.url;
+   player.controls=true;
+   player.loop=true;
+   player.playsInline=true;
+   player.preload="metadata";
+   const info=document.createElement("div");
+   info.className="info";
+   info.textContent="@TokTubeCreator";
+   card.append(player,info);
+   feed.append(card);
+  });
+ }catch(e){
+  feed.innerHTML='<div class="empty">Could not load videos. Refresh and try again.</div>';
+ }
+}
+
+async function uploadVideo(){
+ const file=document.getElementById("file").files[0];
+ if(!file)return;
+ if(file.size>100*1024*1024){
+  alert("Video must be under 100 MB.");
+  return;
+ }
+ const data=new FormData();
+ data.append("video",file);
+ alert("Uploading your video. Please wait!");
+ try{
+  const response=await fetch("/upload",{method:"POST",body:data});
+  const result=await response.json();
+  if(!response.ok)throw new Error(result.error||"Upload failed");
+  alert("Video uploaded!");
+  loadVideos();
+ }catch(e){
+  alert("Upload failed: "+e.message);
+ }
+}
+
+loadVideos();
+</script>
+</body>
+</html>
