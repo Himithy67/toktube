@@ -1,0 +1,16 @@
+
+{
+  "name": "toktube",
+  "version": "19.0.0",
+  "description": "Universal TokTube video platform",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "cloudinary": "^2.5.1",
+    "multer": "^1.4.5-lts.1",
+    "multer-storage-cloudinary": "^4.0.0"
+  }
+}
