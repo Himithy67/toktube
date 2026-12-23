@@ -56,8 +56,9 @@ app.get("/videos", async (req, res) => {
       name: v.public_id
     })));
   } catch (error) {
-    res.status(500).json({ error: "Could not load videos" });
-  }
+  console.error("VIDEO ERROR:", error);
+  res.status(500).json({ error: "Could not load videos" });
+}
 });
 
 app.listen(PORT, () => {
